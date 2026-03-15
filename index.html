@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار أكاديمية الضباط</title>
+
+<style>
+body{
+margin:0;
+font-family: Arial;
+direction:rtl;
+background:#0f172a;
+color:white;
+text-align:center;
+}
+
+.container{
+width:90%;
+max-width:900px;
+margin:40px auto;
+background:#111827;
+padding:25px;
+border-radius:15px;
+}
+
+button{
+padding:10px 15px;
+margin:6px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.start{background:green;color:white;}
+
+.option{
+display:block;
+width:80%;
+margin:8px auto;
+background:#374151;
+color:white;
+}
+
+.option:hover{background:#4b5563;}
+
+.watermark{
+position:fixed;
+bottom:10px;
+left:15px;
+opacity:0.3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎖️ اختبار أكاديمية الضباط</h1>
+
+<div id="startScreen">
+<input type="text" id="name" placeholder="أدخل اسم المتدرب">
+<br><br>
+<button class="start" onclick="startQuiz()">ابدأ الاختبار</button>
+</div>
+
+<div id="quiz" style="display:none;">
+<h2 id="question"></h2>
+<div id="options"></div>
+<p>⏳ الوقت: <span id="time">30</span> ثانية</p>
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<div class="watermark">Made by منصف الشيخ</div>
+
+<script>
+
+let questions=[
+
+{q:"ما مسؤولية الملازم الأساسية؟",options:["قيادة فريق","عمل إداري","لا شيء"],answer:0},
+{q:"أول خطوة في عملية خطيرة؟",options:["الهجوم","تقييم المخاطر","الانتظار"],answer:1},
+{q:"عند تضارب الأوامر؟",options:["ترك الفوضى","توحيد القيادة","إيقاف العمل"],answer:1},
+{q:"هدف التسلسل القيادي؟",options:["تنظيم القرار","تعقيد","إبطاء"],answer:0},
+{q:"مسؤولية الضابط تجاه الفريق؟",options:["حمايتهم","تركهم","إلغاء الاتصال"],answer:0},
+{q:"أهمية التقارير؟",options:["توثيق","إخفاء","تضييع"],answer:0},
+{q:"عند إصابة عنصر؟",options:["دعم طبي","إكمال المهمة","إيقاف"],answer:0},
+{q:"أولوية أي مهمة؟",options:["السلامة","السرعة","الظهور"],answer:0},
+{q:"دور القيادة الميدانية؟",options:["إدارة القوات","العمل المكتبي","عدم التدخل"],answer:0},
+{q:"عند بلاغ خطير؟",options:["إرسال دعم","تجاهل","صمت"],answer:0},
+
+{q:"ما معنى الانضباط؟",options:["الالتزام بالقواعد","الفوضى","التجاهل"],answer:0},
+{q:"عند أزمة مفاجئة؟",options:["هدوء وقرار","توتر","انسحاب"],answer:0},
+{q:"ما هدف التدريب؟",options:["رفع الجاهزية","إضاعة وقت","تقليل"],answer:0},
+{q:"عند خطأ تكتيكي؟",options:["تصحيحه","إخفاؤه","تركه"],answer:0},
+{q:"التصرف عند تهديد خطير؟",options:["تفعيل الخطة","تجاهل","فوضى"],answer:0},
+
+{q:"أهمية الاتصال؟",options:["تنسيق","إرباك","صمت"],answer:0},
+{q:"عند تضارب وحدتين؟",options:["توحيد الأوامر","تركهم","إيقاف"],answer:0},
+{q:"مسؤولية الضابط القانونية؟",options:["الالتزام بالقانون","التجاوز","التجاهل"],answer:0},
+{q:"عند خطر على مدني؟",options:["حمايته","تجاهله","الانسحاب"],answer:0},
+{q:"ما الهدف من التخطيط؟",options:["تقليل المخاطر","الاستعراض","التأخير"],answer:0},
+
+{q:"ما هو دور الضابط الأعلى؟",options:["الإشراف","الاختباء","الانسحاب"],answer:0},
+{q:"عند عملية معقدة؟",options:["خطة واضحة","عشوائية","إلغاء"],answer:0},
+{q:"أهمية التعاون؟",options:["نجاح المهمة","التنافس","الانفصال"],answer:0},
+{q:"عند غياب القائد؟",options:["أعلى رتبة","أي فرد","مدني"],answer:0},
+{q:"ما الهدف من القيادة؟",options:["تحمل المسؤولية","الأوامر فقط","الرقابة"],answer:0},
+
+{q:"التصرف عند أزمة؟",options:["قرار سريع ومدروس","فوضى","صمت"],answer:0},
+{q:"أهمية الأدلة؟",options:["حمايتها","إتلافها","تجاهلها"],answer:0},
+{q:"ما هو الهدف الأساسي؟",options:["تحقيق الأمن","السرعة فقط","الظهور"],answer:0},
+{q:"مسؤولية الفريق؟",options:["التعاون","الفوضى","الانفصال"],answer:0}
+
+];
+
+let current=0;
+let score=0;
+let time=30;
+let timer;
+
+function startQuiz(){
+document.getElementById("startScreen").style.display="none";
+document.getElementById("quiz").style.display="block";
+
+questions.sort(()=>Math.random()-0.5);
+loadQuestion();
+startTimer();
+}
+
+function loadQuestion(){
+
+if(current>=questions.length){
+endQuiz();
+return;
+}
+
+let q=questions[current];
+document.getElementById("question").innerText=q.q;
+
+// 🔥 خلط الإجابات
+let options=[...q.options];
+options.sort(()=>Math.random()-0.5);
+
+let optionsDiv=document.getElementById("options");
+optionsDiv.innerHTML="";
+
+options.forEach(opt=>{
+let btn=document.createElement("button");
+btn.innerText=opt;
+btn.className="option";
+
+btn.onclick=()=>{
+// مقارنة صحيحة حتى بعد الخلط
+if(opt===q.options[q.answer]){
+score++;
+}
+current++;
+time=30;
+loadQuestion();
+};
+
+optionsDiv.appendChild(btn);
+});
+}
+
+function startTimer(){
+timer=setInterval(()=>{
+time--;
+document.getElementById("time").innerText=time;
+if(time<=0){
+current++;
+time=30;
+loadQuestion();
+}
+},1000);
+}
+
+function endQuiz(){
+clearInterval(timer);
+document.getElementById("quiz").style.display="none";
+
+let percent=(score/questions.length)*100;
+
+let resultText=percent>=80?"🎉 ناجح":"❌ راسب";
+
+document.getElementById("result").innerHTML=
+"<h2>النتيجة: "+score+"/"+questions.length+"</h2>"+
+"<h3>النسبة: "+percent.toFixed(1)+"%</h3>"+
+"<h3>"+resultText+"</h3>";
+}
+
+</script>
+
+</body>
+</html>
